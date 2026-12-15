@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-yosoku
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.yosokuscenariosimulation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-yosoku")
+  (:iri-base "https://itonami.cloud/ns/yosoku-scenario-simulation#")
+
+  (class :yosoku-scenario-simulation/ScenarioModel
+    (:extends [:kotoba/Resource])
+    (:implements [:yosoku-scenario-simulation/DomainGovernedArtifact])
+    (:primary-key :yosoku-scenario-simulation/entityId)
+    (:required [:yosoku-scenario-simulation/entityId :yosoku-scenario-simulation/modelName :yosoku-scenario-simulation/xmileSource :yosoku-scenario-simulation/validationStatus :yosoku-scenario-simulation/structuralIntegrityScore :yosoku-scenario-simulation/isLocked])
+    (:invariant "A ScenarioModel must pass structural validation (structuralIntegrityScore > 0.0) before any SimulationRun may be initiated against it.")
+    (:meaning "Invariant enforcer on ScenarioModel structural validity"))
+
+  (class :yosoku-scenario-simulation/SimulationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:yosoku-scenario-simulation/DomainGovernedArtifact])
+    (:primary-key :yosoku-scenario-simulation/entityId)
+    (:required [:yosoku-scenario-simulation/entityId :yosoku-scenario-simulation/runLabel :yosoku-scenario-simulation/horizonSteps :yosoku-scenario-simulation/plausibilityVerdict :yosoku-scenario-simulation/peakOutputValue :yosoku-scenario-simulation/startedAt :yosoku-scenario-simulation/completedAt])
+    (:invariant "No ScenarioPatch may modify a variable where isPolicyFixed is true on the affected variable; such patches must be rejected at proposal time.")
+    (:meaning "Guard invariant on ScenarioPatch variable mutability"))
+
+  (class :yosoku-scenario-simulation/ScenarioPatch
+    (:extends [:kotoba/Resource])
+    (:implements [:yosoku-scenario-simulation/DomainGovernedArtifact])
+    (:primary-key :yosoku-scenario-simulation/entityId)
+    (:required [:yosoku-scenario-simulation/entityId :yosoku-scenario-simulation/patchDescription :yosoku-scenario-simulation/affectedVariables :yosoku-scenario-simulation/patchMagnitude :yosoku-scenario-simulation/isPolicyFixed :yosoku-scenario-simulation/proposedAt])
+    (:invariant "Only a GovernorDecision with decisionVerdict of 'commit' may promote a ScenarioModel or ScenarioPatch into the active simulation corpus; the")
+    (:meaning "Governor-mediated commit authority invariant"))
+
+  (class :yosoku-scenario-simulation/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:yosoku-scenario-simulation/DomainGovernedArtifact])
+    (:primary-key :yosoku-scenario-simulation/entityId)
+    (:required [:yosoku-scenario-simulation/entityId :yosoku-scenario-simulation/decisionVerdict :yosoku-scenario-simulation/structuralFindings :yosoku-scenario-simulation/plausibilityFindings :yosoku-scenario-simulation/escalationRequired :yosoku-scenario-simulation/decidedAt])
+    (:invariant "Every SimulationRun must have at least one CheckpointRecord with isInterruptible true, ensuring the superstep loop can be paused and resumed")
+    (:meaning "StateGraph checkpoint invariant for langgraph-clj superstep loop"))
+
+  (class :yosoku-scenario-simulation/CheckpointRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:yosoku-scenario-simulation/DomainGovernedArtifact])
+    (:primary-key :yosoku-scenario-simulation/entityId)
+    (:required [:yosoku-scenario-simulation/entityId :yosoku-scenario-simulation/superstepIndex :yosoku-scenario-simulation/graphStateSnapshot :yosoku-scenario-simulation/isInterruptible :yosoku-scenario-simulation/storageBackend :yosoku-scenario-simulation/capturedAt])
+    (:invariant "Every AdvisorProposal that reaches isSubmitted true must have exactly one linked GovernorDecision; orphaned submitted proposals are a govern")
+    (:meaning "Traceability invariant linking advisor output to governor verdict"))
+
+  (class :yosoku-scenario-simulation/AdvisorProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:yosoku-scenario-simulation/DomainGovernedArtifact])
+    (:primary-key :yosoku-scenario-simulation/entityId)
+    (:required [:yosoku-scenario-simulation/entityId :yosoku-scenario-simulation/proposalType :yosoku-scenario-simulation/rawOutput :yosoku-scenario-simulation/confidenceScore :yosoku-scenario-simulation/isSubmitted :yosoku-scenario-simulation/submittedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A raw LLM-generated proposal from the SD-LLM advisor layer, pending structural and plausibility validation before becoming a ScenarioModel or ScenarioPatch."))
+
+  (relation :yosoku-scenario-simulation/modelHasSimulationRuns
+    (:from :yosoku-scenario-simulation/ScenarioModel)
+    (:to :yosoku-scenario-simulation/SimulationRun)
+    (:foreign-key :yosoku-scenario-simulation/entityId))
+
+  (relation :yosoku-scenario-simulation/modelHasScenarioPatches
+    (:from :yosoku-scenario-simulation/ScenarioModel)
+    (:to :yosoku-scenario-simulation/ScenarioPatch)
+    (:foreign-key :yosoku-scenario-simulation/entityId))
+
+  (relation :yosoku-scenario-simulation/proposalYieldsGovernorDecision
+    (:from :yosoku-scenario-simulation/AdvisorProposal)
+    (:to :yosoku-scenario-simulation/GovernorDecision)
+    (:foreign-key :yosoku-scenario-simulation/entityId))
+
+  (relation :yosoku-scenario-simulation/simulationRunHasCheckpoint
+    (:from :yosoku-scenario-simulation/SimulationRun)
+    (:to :yosoku-scenario-simulation/CheckpointRecord)
+    (:foreign-key :yosoku-scenario-simulation/entityId))
+
+  (relation :yosoku-scenario-simulation/scenarioPatchTriggersSimulation
+    (:from :yosoku-scenario-simulation/ScenarioPatch)
+    (:to :yosoku-scenario-simulation/SimulationRun)
+    (:foreign-key :yosoku-scenario-simulation/entityId))
+
+  (action :yosoku-scenario-simulation/submit-advisor-proposal
+    (:target :yosoku-scenario-simulation/AdvisorProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an advisor proposal as submitted to the ScenarioGovernor pipeline for structural and plausibility validation."))
+
+  (action :yosoku-scenario-simulation/validate-scenario-model
+    (:target :yosoku-scenario-simulation/ScenarioModel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus."))
+
+  (action :yosoku-scenario-simulation/execute-simulation-run
+    (:target :yosoku-scenario-simulation/SimulationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine."))
+
+  (action :yosoku-scenario-simulation/apply-scenario-patch
+    (:target :yosoku-scenario-simulation/ScenarioPatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies a governor-approved ScenarioPatch to its parent ScenarioModel and initiates a follow-up simulation."))
+
+  (action :yosoku-scenario-simulation/capture-checkpoint
+    (:target :yosoku-scenario-simulation/CheckpointRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes."))
+
+  (action :yosoku-scenario-simulation/escalate-governor-decision
+    (:target :yosoku-scenario-simulation/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a GovernorDecision for human escalation when the commit authority boundary is exceeded."))
+
+)
