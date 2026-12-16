@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,146 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-yosoku under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objScenarioModel = defineObject({
-  apiName: "ScenarioModel",
-  displayName: "System Dynamics Model",
-  pluralDisplayName: "System Dynamics Models",
-  description: "An XMILE-structured system dynamics model proposed by the SD-LLM advisor and validated by the ScenarioGovernor before acceptance into the simulation corpus.",
+export const objAdvisorProposal = defineObject({
+  apiName: "AdvisorProposal",
+  displayName: "Advisor Proposal",
+  pluralDisplayName: "Advisor Proposals",
+  description: "A bounded scenario proposal generated by the SD-LLM advisor organ, containing draft System-Dynamics modifications and rationale.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    modelName: str(),
-    xmileSource: str(),
-    validationStatus: str(),
-    structuralIntegrityScore: dbl(),
-    isLocked: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    proposalTitle: str(),
+    rationaleText: str(),
+    proposedDelta: str(),
+    confidenceScore: dbl(),
+    submittedAt: ts(),
+    isEscalated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objScenarioModel = defineObject({
+  apiName: "ScenarioModel",
+  displayName: "Scenario Model",
+  pluralDisplayName: "Scenario Models",
+  description: "A versioned System-Dynamics model (XMILE-compatible) representing a bounded simulation state, governed by structural and plausibility checks.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    modelVersion: int(),
+    xmileDigest: str(),
+    variableCount: int(),
+    policyFixedCount: int(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,70 +183,25 @@ export const objSimulationRun = defineObject({
   apiName: "SimulationRun",
   displayName: "Simulation Run",
   pluralDisplayName: "Simulation Runs",
-  description: "A single execution of a ScenarioModel through the org-oasis-open-xmile engine, producing time-series outputs and plausibility metrics.",
+  description: "A single execution of a scenario model through the langgraph-clj StateGraph runtime, producing time-series output and plausibility metrics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    runLabel: str(),
-    horizonSteps: int(),
-    plausibilityVerdict: str(),
-    peakOutputValue: dbl(),
+    runStatus: str(),
+    stepCount: int(),
+    elapsedSeconds: dbl(),
+    plausibilityScore: dbl(),
     startedAt: ts(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objScenarioPatch = defineObject({
-  apiName: "ScenarioPatch",
-  displayName: "Scenario Patch",
-  pluralDisplayName: "Scenario Patchs",
-  description: "A bounded parameter perturbation proposed by the advisor (e.g., 'double the growth rate') that modifies a ScenarioModel's policy-fixed or tunable variables.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    patchDescription: str(),
-    affectedVariables: str(),
-    patchMagnitude: dbl(),
-    isPolicyFixed: bool(),
-    proposedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGovernorDecision = defineObject({
-  apiName: "GovernorDecision",
-  displayName: "Governor Decision",
-  pluralDisplayName: "Governor Decisions",
-  description: "An immutable record of the ScenarioGovernor's structural and plausibility verdict on a proposed model or patch, including escalation boundary status.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    decisionVerdict: str(),
-    structuralFindings: str(),
-    plausibilityFindings: str(),
-    escalationRequired: bool(),
-    decidedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,176 +211,255 @@ export const objCheckpointRecord = defineObject({
   apiName: "CheckpointRecord",
   displayName: "Checkpoint Record",
   pluralDisplayName: "Checkpoint Records",
-  description: "A Datomic or in-memory checkpoint of the langgraph-clj StateGraph superstep loop, enabling interrupt-resume and audit trail for simulation sessions.",
+  description: "A durable snapshot of the langgraph-clj StateGraph state, enabling interrupt-resume and rollback across Datomic or in-memory stores.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    superstepIndex: int(),
-    graphStateSnapshot: str(),
-    isInterruptible: bool(),
-    storageBackend: str(),
+    checkpointLabel: str(),
+    stateDigest: str(),
+    storeBackend: str(),
     capturedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isRestorable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAdvisorProposal = defineObject({
-  apiName: "AdvisorProposal",
-  displayName: "Advisor Proposal",
-  pluralDisplayName: "Advisor Proposals",
-  description: "A raw LLM-generated proposal from the SD-LLM advisor layer, pending structural and plausibility validation before becoming a ScenarioModel or ScenarioPatch.",
+export const objGovernorDecision = defineObject({
+  apiName: "GovernorDecision",
+  displayName: "Governor Decision",
+  pluralDisplayName: "Governor Decisions",
+  description: "An authoritative decision record from the ScenarioGovernor, retaining commit authority over scenario model changes and simulation execution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    proposalType: str(),
-    rawOutput: str(),
-    confidenceScore: dbl(),
-    isSubmitted: bool(),
-    submittedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    decisionOutcome: str(),
+    structuralCheckPassed: bool(),
+    plausibilityCheckPassed: bool(),
+    decisionRationale: str(),
+    decidedAt: ts(),
+    requiresHumanReview: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkModelHasSimulationRuns = defineLink({
-  apiName: "modelHasSimulationRuns",
-  one: {
-    object: objScenarioModel,
-    metadata: {
-      apiName: "simulationRuns",
-      displayName: "simulationRuns",
-      pluralDisplayName: "simulationRuns",
-      visibility: "NORMAL",
-    },
+export const objScenarioPatch = defineObject({
+  apiName: "ScenarioPatch",
+  displayName: "Scenario Patch",
+  pluralDisplayName: "Scenario Patchs",
+  description: "A targeted modification to a ScenarioModel, applied as a bounded delta before simulation execution, validated against policy-fixed variable constraints.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    patchDigest: str(),
+    patchType: str(),
+    affectedVariables: str(),
+    appliedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objSimulationRun,
-    metadata: {
-      apiName: "parentModel",
-      displayName: "parentModel",
-      pluralDisplayName: "parentModel",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkModelHasScenarioPatches = defineLink({
-  apiName: "modelHasScenarioPatches",
-  one: {
-    object: objScenarioModel,
-    metadata: {
-      apiName: "scenarioPatches",
-      displayName: "scenarioPatches",
-      pluralDisplayName: "scenarioPatches",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objScenarioPatch,
-    metadata: {
-      apiName: "parentModel",
-      displayName: "parentModel",
-      pluralDisplayName: "parentModel",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProposalYieldsGovernorDecision = defineLink({
-  apiName: "proposalYieldsGovernorDecision",
+export const linkProposalForModel = defineLink({
+  apiName: "proposalForModel",
   one: {
     object: objAdvisorProposal,
     metadata: {
-      apiName: "governorDecisions",
-      displayName: "governorDecisions",
-      pluralDisplayName: "governorDecisions",
+      apiName: "targetModels",
+      displayName: "targetModels",
+      pluralDisplayName: "targetModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernorDecision,
+    object: objScenarioModel,
     metadata: {
-      apiName: "sourceProposal",
-      displayName: "sourceProposal",
-      pluralDisplayName: "sourceProposal",
+      apiName: "sourceProposals",
+      displayName: "sourceProposals",
+      pluralDisplayName: "sourceProposals",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSimulationRunHasCheckpoint = defineLink({
-  apiName: "simulationRunHasCheckpoint",
+export const linkRunOfModel = defineLink({
+  apiName: "runOfModel",
   one: {
     object: objSimulationRun,
     metadata: {
-      apiName: "checkpointRecords",
-      displayName: "checkpointRecords",
-      pluralDisplayName: "checkpointRecords",
+      apiName: "targetModels",
+      displayName: "targetModels",
+      pluralDisplayName: "targetModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCheckpointRecord,
+    object: objScenarioModel,
     metadata: {
-      apiName: "parentSimulationRun",
-      displayName: "parentSimulationRun",
-      pluralDisplayName: "parentSimulationRun",
+      apiName: "sourceRuns",
+      displayName: "sourceRuns",
+      pluralDisplayName: "sourceRuns",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkScenarioPatchTriggersSimulation = defineLink({
-  apiName: "scenarioPatchTriggersSimulation",
+export const linkCheckpointOfRun = defineLink({
+  apiName: "checkpointOfRun",
+  one: {
+    object: objCheckpointRecord,
+    metadata: {
+      apiName: "targetRuns",
+      displayName: "targetRuns",
+      pluralDisplayName: "targetRuns",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSimulationRun,
+    metadata: {
+      apiName: "sourceCheckpoints",
+      displayName: "sourceCheckpoints",
+      pluralDisplayName: "sourceCheckpoints",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDecisionForProposal = defineLink({
+  apiName: "decisionForProposal",
+  one: {
+    object: objGovernorDecision,
+    metadata: {
+      apiName: "targetProposals",
+      displayName: "targetProposals",
+      pluralDisplayName: "targetProposals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAdvisorProposal,
+    metadata: {
+      apiName: "sourceDecisions",
+      displayName: "sourceDecisions",
+      pluralDisplayName: "sourceDecisions",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPatchAppliedToModel = defineLink({
+  apiName: "patchAppliedToModel",
   one: {
     object: objScenarioPatch,
     metadata: {
-      apiName: "triggeredSimulationRuns",
-      displayName: "triggeredSimulationRuns",
-      pluralDisplayName: "triggeredSimulationRuns",
+      apiName: "targetModels",
+      displayName: "targetModels",
+      pluralDisplayName: "targetModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSimulationRun,
+    object: objScenarioModel,
     metadata: {
-      apiName: "sourcePatch",
-      displayName: "sourcePatch",
-      pluralDisplayName: "sourcePatch",
+      apiName: "sourcePatches",
+      displayName: "sourcePatches",
+      pluralDisplayName: "sourcePatches",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "yosokuScenarioSimulationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "yosokuScenarioSimulationGovernedRecords",
+      displayName: "yosokuScenarioSimulationGovernedRecords",
+      pluralDisplayName: "yosokuScenarioSimulationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAdvisorProposal,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "yosokuScenarioSimulationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "yosokuScenarioSimulationDomainItems",
+      displayName: "yosokuScenarioSimulationDomainItems",
+      pluralDisplayName: "yosokuScenarioSimulationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAdvisorProposal,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitAdvisorProposal = defineCreateObjectAction({
   objectType: objAdvisorProposal,
   apiName: "submit-advisor-proposal",
   displayName: "Submit Advisor Proposal",
-  description: "Marks an advisor proposal as submitted to the ScenarioGovernor pipeline for structural and plausibility validation.",
+  description: "Creates a new AdvisorProposal record from the SD-LLM advisor output, linking it to a target ScenarioModel and initiating governor review.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    proposalType: reqStr(),
-    rawOutput: reqStr(),
-    confidenceScore: reqDbl(),
+    proposalTitle: reqStr(),
+    rationaleText: reqStr(),
+    proposedDelta: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +472,13 @@ export const actionValidateScenarioModel = defineCreateObjectAction({
   objectType: objScenarioModel,
   apiName: "validate-scenario-model",
   displayName: "Validate Scenario Model",
-  description: "Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus.",
+  description: "Runs structural and plausibility checks against a ScenarioModel, producing a GovernorDecision record with VALIDATE_ONLY or VALIDATE_AND_EXECUTE outcome.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    modelName: reqStr(),
-    xmileSource: reqStr(),
-    validationStatus: reqStr(),
+    modelVersion: reqInt(),
+    xmileDigest: reqStr(),
+    variableCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,32 +491,13 @@ export const actionExecuteSimulationRun = defineCreateObjectAction({
   objectType: objSimulationRun,
   apiName: "execute-simulation-run",
   displayName: "Execute Simulation Run",
-  description: "Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine.",
+  description: "Launches a new SimulationRun against a validated ScenarioModel, applying any approved ScenarioPatches and tracking superstep progress.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runLabel: reqStr(),
-    horizonSteps: reqInt(),
-    plausibilityVerdict: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApplyScenarioPatch = defineCreateObjectAction({
-  objectType: objScenarioPatch,
-  apiName: "apply-scenario-patch",
-  displayName: "Apply Scenario Patch",
-  description: "Applies a governor-approved ScenarioPatch to its parent ScenarioModel and initiates a follow-up simulation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    patchDescription: reqStr(),
-    affectedVariables: reqStr(),
-    patchMagnitude: reqDbl(),
+    runStatus: reqStr(),
+    stepCount: reqInt(),
+    elapsedSeconds: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +510,13 @@ export const actionCaptureCheckpoint = defineCreateObjectAction({
   objectType: objCheckpointRecord,
   apiName: "capture-checkpoint",
   displayName: "Capture Checkpoint",
-  description: "Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes.",
+  description: "Snapshots the current langgraph-clj StateGraph state into a CheckpointRecord for interrupt-resume or rollback capability.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    superstepIndex: reqInt(),
-    graphStateSnapshot: reqStr(),
-    isInterruptible: reqBool(),
+    checkpointLabel: reqStr(),
+    stateDigest: reqStr(),
+    storeBackend: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -439,13 +529,32 @@ export const actionEscalateGovernorDecision = defineCreateObjectAction({
   objectType: objGovernorDecision,
   apiName: "escalate-governor-decision",
   displayName: "Escalate Governor Decision",
-  description: "Flags a GovernorDecision for human escalation when the commit authority boundary is exceeded.",
+  description: "Marks a GovernorDecision as requiring human escalation boundary review, updating the requiresHumanReview flag and routing to the human operator.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    decisionVerdict: reqStr(),
-    structuralFindings: reqStr(),
-    plausibilityFindings: reqStr(),
+    decisionOutcome: reqStr(),
+    structuralCheckPassed: reqBool(),
+    plausibilityCheckPassed: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApplyScenarioPatch = defineCreateObjectAction({
+  objectType: objScenarioPatch,
+  apiName: "apply-scenario-patch",
+  displayName: "Apply Scenario Patch",
+  description: "Applies a validated ScenarioPatch to its target ScenarioModel, incrementing the model version and recording the patch digest binding.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    patchDigest: reqStr(),
+    patchType: reqStr(),
+    affectedVariables: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

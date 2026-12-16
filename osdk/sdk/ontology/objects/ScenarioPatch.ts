@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScenarioModel } from './ScenarioModel.js';
-import type { SimulationRun } from './SimulationRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,22 @@ import type {
 export namespace ScenarioPatch {
   export type PropertyKeys =
     | 'affectedVariables'
+    | 'appliedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPolicyFixed'
-    | 'patchDescription'
-    | 'patchMagnitude'
-    | 'proposedAt'
+    | 'ontologyVerificationState'
+    | 'patchDigest'
+    | 'patchType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentModel: $SingleLinkAccessor<ScenarioModel>;
-    readonly triggeredSimulationRuns: SimulationRun.ObjectSet;
+    readonly targetModels: ScenarioModel.ObjectSet;
   }
 
   export interface Props {
@@ -43,6 +43,18 @@ export namespace ScenarioPatch {
      *   display name: 'AffectedVariables'
      */
     readonly affectedVariables: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AppliedAt'
+     */
+    readonly appliedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +88,27 @@ export namespace ScenarioPatch {
     /**
      *   property status: active
      *
-     *   display name: 'IsPolicyFixed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPolicyFixed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PatchDescription'
+     *   display name: 'PatchDigest'
      */
-    readonly patchDescription: $PropType['string'] | undefined;
+    readonly patchDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PatchMagnitude'
+     *   display name: 'PatchType'
      */
-    readonly patchMagnitude: $PropType['double'] | undefined;
+    readonly patchType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly proposedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface ScenarioPatch extends $ObjectTypeDefinition {
     strictProps: ScenarioPatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScenarioPatch';
-    description: "A bounded parameter perturbation proposed by the advisor (e.g., 'double the growth rate') that modifies a ScenarioModel's policy-fixed or tunable variables.";
+    description: 'A targeted modification to a ScenarioModel, applied as a bounded delta before simulation execution, validated against policy-fixed variable constraints.';
     displayName: 'Scenario Patch';
     icon: {
       type: 'blueprint';
@@ -148,14 +160,13 @@ export interface ScenarioPatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentModel: $ObjectMetadata.Link<ScenarioModel, false>;
-      triggeredSimulationRuns: $ObjectMetadata.Link<SimulationRun, true>;
+      targetModels: $ObjectMetadata.Link<ScenarioModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +178,18 @@ export interface ScenarioPatch extends $ObjectTypeDefinition {
        *   display name: 'AffectedVariables'
        */
       affectedVariables: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AppliedAt'
+       */
+      appliedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +223,27 @@ export interface ScenarioPatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPolicyFixed'
+       *   display name: 'OntologyVerificationState'
        */
-      isPolicyFixed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PatchDescription'
+       *   display name: 'PatchDigest'
        */
-      patchDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      patchDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PatchMagnitude'
+       *   display name: 'PatchType'
        */
-      patchMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
+      patchType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      proposedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,24 +17,34 @@ import type {
 
 export namespace GovernorDecision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
-    | 'decisionVerdict'
+    | 'decisionOutcome'
+    | 'decisionRationale'
     | 'egressPermitted'
     | 'entityId'
-    | 'escalationRequired'
     | 'executionMode'
     | 'governanceStatus'
-    | 'plausibilityFindings'
-    | 'structuralFindings'
+    | 'ontologyVerificationState'
+    | 'plausibilityCheckPassed'
+    | 'repositoryAnchorId'
+    | 'requiresHumanReview'
+    | 'structuralCheckPassed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceProposal: $SingleLinkAccessor<AdvisorProposal>;
+    readonly targetProposals: AdvisorProposal.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +60,15 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionVerdict'
+     *   display name: 'DecisionOutcome'
      */
-    readonly decisionVerdict: $PropType['string'] | undefined;
+    readonly decisionOutcome: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionRationale'
+     */
+    readonly decisionRationale: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +84,6 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'EscalationRequired'
-     */
-    readonly escalationRequired: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,15 +96,33 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'PlausibilityFindings'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly plausibilityFindings: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StructuralFindings'
+     *   display name: 'PlausibilityCheckPassed'
      */
-    readonly structuralFindings: $PropType['string'] | undefined;
+    readonly plausibilityCheckPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresHumanReview'
+     */
+    readonly requiresHumanReview: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StructuralCheckPassed'
+     */
+    readonly structuralCheckPassed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
     strictProps: GovernorDecision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernorDecision';
-    description: "An immutable record of the ScenarioGovernor's structural and plausibility verdict on a proposed model or patch, including escalation boundary status.";
+    description: 'An authoritative decision record from the ScenarioGovernor, retaining commit authority over scenario model changes and simulation execution.';
     displayName: 'Governor Decision';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceProposal: $ObjectMetadata.Link<AdvisorProposal, false>;
+      targetProposals: $ObjectMetadata.Link<AdvisorProposal, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +207,15 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionVerdict'
+       *   display name: 'DecisionOutcome'
        */
-      decisionVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionRationale'
+       */
+      decisionRationale: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +231,6 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EscalationRequired'
-       */
-      escalationRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +243,33 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlausibilityFindings'
+       *   display name: 'OntologyVerificationState'
        */
-      plausibilityFindings: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StructuralFindings'
+       *   display name: 'PlausibilityCheckPassed'
        */
-      structuralFindings: $PropertyDef<'string', 'nullable', 'single'>;
+      plausibilityCheckPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresHumanReview'
+       */
+      requiresHumanReview: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StructuralCheckPassed'
+       */
+      structuralCheckPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

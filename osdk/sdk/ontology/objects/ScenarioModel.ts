@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { AdvisorProposal } from './AdvisorProposal.js';
 import type { SimulationRun } from './SimulationRun.js';
 import type { ScenarioPatch } from './ScenarioPatch.js';
 import type {
@@ -18,25 +19,35 @@ import type {
 
 export namespace ScenarioModel {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLocked'
-    | 'modelName'
-    | 'structuralIntegrityScore'
+    | 'lastModifiedAt'
+    | 'modelVersion'
+    | 'ontologyVerificationState'
+    | 'policyFixedCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'validationStatus'
-    | 'xmileSource';
+    | 'variableCount'
+    | 'xmileDigest';
 
   export interface Links {
-    readonly scenarioPatches: ScenarioPatch.ObjectSet;
-    readonly simulationRuns: SimulationRun.ObjectSet;
+    readonly sourcePatches: $SingleLinkAccessor<ScenarioPatch>;
+    readonly sourceProposals: $SingleLinkAccessor<AdvisorProposal>;
+    readonly sourceRuns: $SingleLinkAccessor<SimulationRun>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,21 +81,33 @@ export namespace ScenarioModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'LastModifiedAt'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelName'
+     *   display name: 'ModelVersion'
      */
-    readonly modelName: $PropType['string'] | undefined;
+    readonly modelVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StructuralIntegrityScore'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly structuralIntegrityScore: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PolicyFixedCount'
+     */
+    readonly policyFixedCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,15 +123,15 @@ export namespace ScenarioModel {
     /**
      *   property status: active
      *
-     *   display name: 'ValidationStatus'
+     *   display name: 'VariableCount'
      */
-    readonly validationStatus: $PropType['string'] | undefined;
+    readonly variableCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'XmileSource'
+     *   display name: 'XmileDigest'
      */
-    readonly xmileSource: $PropType['string'] | undefined;
+    readonly xmileDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,8 +162,8 @@ export interface ScenarioModel extends $ObjectTypeDefinition {
     strictProps: ScenarioModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScenarioModel';
-    description: 'An XMILE-structured system dynamics model proposed by the SD-LLM advisor and validated by the ScenarioGovernor before acceptance into the simulation corpus.';
-    displayName: 'System Dynamics Model';
+    description: 'A versioned System-Dynamics model (XMILE-compatible) representing a bounded simulation state, governed by structural and plausibility checks.';
+    displayName: 'Scenario Model';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +171,26 @@ export interface ScenarioModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      scenarioPatches: $ObjectMetadata.Link<ScenarioPatch, true>;
-      simulationRuns: $ObjectMetadata.Link<SimulationRun, true>;
+      sourcePatches: $ObjectMetadata.Link<ScenarioPatch, false>;
+      sourceProposals: $ObjectMetadata.Link<AdvisorProposal, false>;
+      sourceRuns: $ObjectMetadata.Link<SimulationRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,21 +224,33 @@ export interface ScenarioModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'LastModifiedAt'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelName'
+       *   display name: 'ModelVersion'
        */
-      modelName: $PropertyDef<'string', 'nullable', 'single'>;
+      modelVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StructuralIntegrityScore'
+       *   display name: 'OntologyVerificationState'
        */
-      structuralIntegrityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PolicyFixedCount'
+       */
+      policyFixedCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,15 +266,15 @@ export interface ScenarioModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ValidationStatus'
+       *   display name: 'VariableCount'
        */
-      validationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      variableCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'XmileSource'
+       *   display name: 'XmileDigest'
        */
-      xmileSource: $PropertyDef<'string', 'nullable', 'single'>;
+      xmileDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ScenarioModel';
     status: 'ACTIVE';

@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScenarioModel } from './ScenarioModel.js';
 import type { CheckpointRecord } from './CheckpointRecord.js';
-import type { ScenarioPatch } from './ScenarioPatch.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +18,35 @@ import type {
 
 export namespace SimulationRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'elapsedSeconds'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'horizonSteps'
-    | 'peakOutputValue'
-    | 'plausibilityVerdict'
-    | 'runLabel'
+    | 'ontologyVerificationState'
+    | 'plausibilityScore'
+    | 'repositoryAnchorId'
+    | 'runStatus'
     | 'startedAt'
+    | 'stepCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkpointRecords: CheckpointRecord.ObjectSet;
-    readonly parentModel: $SingleLinkAccessor<ScenarioModel>;
-    readonly sourcePatch: $SingleLinkAccessor<ScenarioPatch>;
+    readonly sourceCheckpoints: $SingleLinkAccessor<CheckpointRecord>;
+    readonly targetModels: ScenarioModel.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +68,12 @@ export namespace SimulationRun {
     /**
      *   property status: active
      *
+     *   display name: 'ElapsedSeconds'
+     */
+    readonly elapsedSeconds: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -79,33 +92,39 @@ export namespace SimulationRun {
     /**
      *   property status: active
      *
-     *   display name: 'HorizonSteps'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly horizonSteps: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeakOutputValue'
+     *   display name: 'PlausibilityScore'
      */
-    readonly peakOutputValue: $PropType['double'] | undefined;
+    readonly plausibilityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlausibilityVerdict'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly plausibilityVerdict: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunLabel'
+     *   display name: 'RunStatus'
      */
-    readonly runLabel: $PropType['string'] | undefined;
+    readonly runStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StepCount'
+     */
+    readonly stepCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +167,7 @@ export interface SimulationRun extends $ObjectTypeDefinition {
     strictProps: SimulationRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SimulationRun';
-    description: 'A single execution of a ScenarioModel through the org-oasis-open-xmile engine, producing time-series outputs and plausibility metrics.';
+    description: 'A single execution of a scenario model through the langgraph-clj StateGraph runtime, producing time-series output and plausibility metrics.';
     displayName: 'Simulation Run';
     icon: {
       type: 'blueprint';
@@ -157,20 +176,25 @@ export interface SimulationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkpointRecords: $ObjectMetadata.Link<CheckpointRecord, true>;
-      parentModel: $ObjectMetadata.Link<ScenarioModel, false>;
-      sourcePatch: $ObjectMetadata.Link<ScenarioPatch, false>;
+      sourceCheckpoints: $ObjectMetadata.Link<CheckpointRecord, false>;
+      targetModels: $ObjectMetadata.Link<ScenarioModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,6 +216,12 @@ export interface SimulationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ElapsedSeconds'
+       */
+      elapsedSeconds: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -210,33 +240,39 @@ export interface SimulationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HorizonSteps'
+       *   display name: 'OntologyVerificationState'
        */
-      horizonSteps: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeakOutputValue'
+       *   display name: 'PlausibilityScore'
        */
-      peakOutputValue: $PropertyDef<'double', 'nullable', 'single'>;
+      plausibilityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlausibilityVerdict'
+       *   display name: 'RepositoryAnchorId'
        */
-      plausibilityVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunLabel'
+       *   display name: 'RunStatus'
        */
-      runLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      runStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StepCount'
+       */
+      stepCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

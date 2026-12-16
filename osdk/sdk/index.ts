@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AdvisorProposal,
   CheckpointRecord,
+  RepositoryAnchor,
   GovernorDecision,
+  SekaiShushuDomain,
   ScenarioModel,
   ScenarioPatch,
   SimulationRun,
