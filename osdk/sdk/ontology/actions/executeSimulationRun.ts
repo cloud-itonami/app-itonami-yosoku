@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeSimulationRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -28,6 +34,12 @@ export namespace executeSimulationRun {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    elapsedSeconds: {
+      displayName: 'ElapsedSeconds';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,26 +59,26 @@ export namespace executeSimulationRun {
       nullable: false;
       type: 'string';
     };
-    horizonSteps: {
-      displayName: 'HorizonSteps';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    peakOutputValue: {
-      displayName: 'PeakOutputValue';
+    plausibilityScore: {
+      displayName: 'PlausibilityScore';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    plausibilityVerdict: {
-      displayName: 'PlausibilityVerdict';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    runLabel: {
-      displayName: 'RunLabel';
+    runStatus: {
+      displayName: 'RunStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -76,6 +88,12 @@ export namespace executeSimulationRun {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    stepCount: {
+      displayName: 'StepCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +110,18 @@ export namespace executeSimulationRun {
   };
 
   /**
-   * Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine.
+   * Launches a new SimulationRun against a validated ScenarioModel, applying any approved ScenarioPatches and tracking superstep progress.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly elapsedSeconds: ActionParam.PrimitiveType<'double'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -107,15 +129,17 @@ export namespace executeSimulationRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly horizonSteps: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly peakOutputValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly plausibilityScore?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly plausibilityVerdict: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runLabel: ActionParam.PrimitiveType<'string'>;
+    readonly runStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly stepCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace executeSimulationRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine.
+     * Launches a new SimulationRun against a validated ScenarioModel, applying any approved ScenarioPatches and tracking superstep progress.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeSimulationRun.Params,
@@ -140,30 +164,33 @@ export namespace executeSimulationRun {
 }
 
 /**
- * Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine.
+ * Launches a new SimulationRun against a validated ScenarioModel, applying any approved ScenarioPatches and tracking superstep progress.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"double">} elapsedSeconds
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} horizonSteps
- * @param {ActionParam.PrimitiveType<"double">} [peakOutputValue]
- * @param {ActionParam.PrimitiveType<"string">} plausibilityVerdict
- * @param {ActionParam.PrimitiveType<"string">} runLabel
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [plausibilityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} stepCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeSimulationRun extends ActionDefinition<executeSimulationRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeSimulationRun';
-    description: 'Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine.';
+    description: 'Launches a new SimulationRun against a validated ScenarioModel, applying any approved ScenarioPatches and tracking superstep progress.';
     displayName: 'Execute Simulation Run';
     modifiedEntities: {
       SimulationRun: {

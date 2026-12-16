@@ -2,7 +2,7 @@
   "actionTypes": {
     "apply-scenario-patch": {
       "apiName": "apply-scenario-patch",
-      "description": "Applies a governor-approved ScenarioPatch to its parent ScenarioModel and initiates a follow-up simulation.",
+      "description": "Applies a validated ScenarioPatch to its target ScenarioModel, incrementing the model version and recording the patch digest binding.",
       "displayName": "Apply Scenario Patch",
       "operations": [
         {
@@ -18,6 +18,24 @@
           "description": "",
           "displayName": "AffectedVariables",
           "required": true,
+          "typeClasses": []
+        },
+        "appliedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AppliedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -109,39 +127,39 @@
             }
           }
         },
-        "isPolicyFixed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPolicyFixed",
-          "required": false,
-          "typeClasses": []
-        },
-        "patchDescription": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PatchDescription",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "patchDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PatchDigest",
           "required": true,
           "typeClasses": []
         },
-        "patchMagnitude": {
+        "patchType": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PatchMagnitude",
+          "displayName": "PatchType",
           "required": true,
           "typeClasses": []
         },
-        "proposedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ProposedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +187,7 @@
     },
     "capture-checkpoint": {
       "apiName": "capture-checkpoint",
-      "description": "Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes.",
+      "description": "Snapshots the current langgraph-clj StateGraph state into a CheckpointRecord for interrupt-resume or rollback capability.",
       "displayName": "Capture Checkpoint",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "capturedAt": {
           "dataType": {
             "type": "timestamp"
@@ -185,6 +212,15 @@
           "description": "",
           "displayName": "CapturedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "checkpointLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CheckpointLabel",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -276,39 +312,48 @@
             }
           }
         },
-        "graphStateSnapshot": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GraphStateSnapshot",
-          "required": true,
-          "typeClasses": []
-        },
-        "isInterruptible": {
+        "isRestorable": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsInterruptible",
-          "required": true,
+          "displayName": "IsRestorable",
+          "required": false,
           "typeClasses": []
         },
-        "storageBackend": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StorageBackend",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "superstepIndex": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SuperstepIndex",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "stateDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StateDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "storeBackend": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StoreBackend",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +381,7 @@
     },
     "escalate-governor-decision": {
       "apiName": "escalate-governor-decision",
-      "description": "Flags a GovernorDecision for human escalation when the commit authority boundary is exceeded.",
+      "description": "Marks a GovernorDecision as requiring human escalation boundary review, updating the requiresHumanReview flag and routing to the human operator.",
       "displayName": "Escalate Governor Decision",
       "operations": [
         {
@@ -345,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -363,13 +417,22 @@
           "required": false,
           "typeClasses": []
         },
-        "decisionVerdict": {
+        "decisionOutcome": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DecisionVerdict",
+          "displayName": "DecisionOutcome",
           "required": true,
+          "typeClasses": []
+        },
+        "decisionRationale": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecisionRationale",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -388,15 +451,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "escalationRequired": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EscalationRequired",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -461,21 +515,48 @@
             }
           }
         },
-        "plausibilityFindings": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlausibilityFindings",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "plausibilityCheckPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "PlausibilityCheckPassed",
           "required": true,
           "typeClasses": []
         },
-        "structuralFindings": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StructuralFindings",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requiresHumanReview": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RequiresHumanReview",
+          "required": false,
+          "typeClasses": []
+        },
+        "structuralCheckPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "StructuralCheckPassed",
           "required": true,
           "typeClasses": []
         },
@@ -503,7 +584,7 @@
     },
     "execute-simulation-run": {
       "apiName": "execute-simulation-run",
-      "description": "Launches a new simulation run against a validated ScenarioModel using the org-oasis-open-xmile engine.",
+      "description": "Launches a new SimulationRun against a validated ScenarioModel, applying any approved ScenarioPatches and tracking superstep progress.",
       "displayName": "Execute Simulation Run",
       "operations": [
         {
@@ -512,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -539,6 +629,15 @@
           "required": true,
           "typeClasses": []
         },
+        "elapsedSeconds": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ElapsedSeconds",
+          "required": true,
+          "typeClasses": []
+        },
         "entityId": {
           "dataType": {
             "type": "string"
@@ -610,39 +709,39 @@
             }
           }
         },
-        "horizonSteps": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "HorizonSteps",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "peakOutputValue": {
+        "plausibilityScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "PeakOutputValue",
+          "displayName": "PlausibilityScore",
           "required": false,
           "typeClasses": []
         },
-        "plausibilityVerdict": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlausibilityVerdict",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "runLabel": {
+        "runStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunLabel",
+          "displayName": "RunStatus",
           "required": true,
           "typeClasses": []
         },
@@ -653,6 +752,15 @@
           "description": "",
           "displayName": "StartedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "stepCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StepCount",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -679,7 +787,7 @@
     },
     "submit-advisor-proposal": {
       "apiName": "submit-advisor-proposal",
-      "description": "Marks an advisor proposal as submitted to the ScenarioGovernor pipeline for structural and plausibility validation.",
+      "description": "Creates a new AdvisorProposal record from the SD-LLM advisor output, linking it to a target ScenarioModel and initiating governor review.",
       "displayName": "Submit Advisor Proposal",
       "operations": [
         {
@@ -688,13 +796,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "confidenceScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
           "displayName": "ConfidenceScore",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -786,31 +903,58 @@
             }
           }
         },
-        "isSubmitted": {
+        "isEscalated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSubmitted",
+          "displayName": "IsEscalated",
           "required": false,
           "typeClasses": []
         },
-        "proposalType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProposalType",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "proposalTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProposalTitle",
           "required": true,
           "typeClasses": []
         },
-        "rawOutput": {
+        "proposedDelta": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RawOutput",
+          "displayName": "ProposedDelta",
           "required": true,
+          "typeClasses": []
+        },
+        "rationaleText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RationaleText",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "submittedAt": {
@@ -846,7 +990,7 @@
     },
     "validate-scenario-model": {
       "apiName": "validate-scenario-model",
-      "description": "Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus.",
+      "description": "Runs structural and plausibility checks against a ScenarioModel, producing a GovernorDecision record with VALIDATE_ONLY or VALIDATE_AND_EXECUTE outcome.",
       "displayName": "Validate Scenario Model",
       "operations": [
         {
@@ -855,6 +999,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -944,30 +1097,48 @@
             }
           }
         },
-        "isLocked": {
+        "lastModifiedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsLocked",
+          "displayName": "LastModifiedAt",
           "required": false,
           "typeClasses": []
         },
-        "modelName": {
+        "modelVersion": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ModelVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ModelName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "structuralIntegrityScore": {
+        "policyFixedCount": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "StructuralIntegrityScore",
+          "displayName": "PolicyFixedCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -989,21 +1160,21 @@
           "required": true,
           "typeClasses": []
         },
-        "validationStatus": {
+        "variableCount": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "ValidationStatus",
+          "displayName": "VariableCount",
           "required": true,
           "typeClasses": []
         },
-        "xmileSource": {
+        "xmileDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "XmileSource",
+          "displayName": "XmileDigest",
           "required": true,
           "typeClasses": []
         }
@@ -1014,117 +1185,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-yosoku under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AdvisorProposal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1133,11 +1296,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "governorDecisions",
+          "apiName": "targetModels",
           "cardinality": "MANY",
-          "displayName": "governorDecisions",
-          "linkTypeRid": "ri.AdvisorProposal.proposal-yields-governor-decision.GovernorDecision",
+          "displayName": "targetModels",
+          "linkTypeRid": "ri.AdvisorProposal.proposal-for-model.ScenarioModel",
+          "objectTypeApiName": "ScenarioModel",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceDecisions",
+          "cardinality": "ONE",
+          "displayName": "sourceDecisions",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GovernorDecision.decision-for-proposal.AdvisorProposal",
           "objectTypeApiName": "GovernorDecision",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.yosoku-scenario-simulation-to-repository-anchor.AdvisorProposal",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.yosoku-scenario-simulation-to-canonical-parent.AdvisorProposal",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1145,7 +1335,7 @@
         "aliases": [],
         "apiName": "AdvisorProposal",
         "datasources": [],
-        "description": "A raw LLM-generated proposal from the SD-LLM advisor layer, pending structural and plausibility validation before becoming a ScenarioModel or ScenarioPatch.",
+        "description": "A bounded scenario proposal generated by the SD-LLM advisor organ, containing draft System-Dynamics modifications and rationale.",
         "displayName": "Advisor Proposal",
         "icon": {
           "color": "#2D72D2",
@@ -1155,6 +1345,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AdvisorProposal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "confidenceScore": {
             "dataType": {
               "type": "double"
@@ -1227,36 +1429,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSubmitted": {
+          "isEscalated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSubmitted",
-            "rid": "ri.AdvisorProposal.isSubmitted",
+            "displayName": "IsEscalated",
+            "rid": "ri.AdvisorProposal.isEscalated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposalType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProposalType",
-            "rid": "ri.AdvisorProposal.proposalType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AdvisorProposal.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rawOutput": {
+          "proposalTitle": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RawOutput",
-            "rid": "ri.AdvisorProposal.rawOutput",
+            "displayName": "ProposalTitle",
+            "rid": "ri.AdvisorProposal.proposalTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "proposedDelta": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProposedDelta",
+            "rid": "ri.AdvisorProposal.proposedDelta",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rationaleText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RationaleText",
+            "rid": "ri.AdvisorProposal.rationaleText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AdvisorProposal.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1309,7 +1547,7 @@
     "CheckpointRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1318,11 +1556,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentSimulationRun",
-          "cardinality": "ONE",
-          "displayName": "parentSimulationRun",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SimulationRun.simulation-run-has-checkpoint.CheckpointRecord",
+          "apiName": "targetRuns",
+          "cardinality": "MANY",
+          "displayName": "targetRuns",
+          "linkTypeRid": "ri.CheckpointRecord.checkpoint-of-run.SimulationRun",
           "objectTypeApiName": "SimulationRun",
           "status": "ACTIVE"
         }
@@ -1331,7 +1568,7 @@
         "aliases": [],
         "apiName": "CheckpointRecord",
         "datasources": [],
-        "description": "A Datomic or in-memory checkpoint of the langgraph-clj StateGraph superstep loop, enabling interrupt-resume and audit trail for simulation sessions.",
+        "description": "A durable snapshot of the langgraph-clj StateGraph state, enabling interrupt-resume and rollback across Datomic or in-memory stores.",
         "displayName": "Checkpoint Record",
         "icon": {
           "color": "#2D72D2",
@@ -1341,12 +1578,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CheckpointRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "capturedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CapturedAt",
             "rid": "ri.CheckpointRecord.capturedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checkpointLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CheckpointLabel",
+            "rid": "ri.CheckpointRecord.checkpointLabel",
             "status": {
               "type": "active"
             },
@@ -1413,48 +1674,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "graphStateSnapshot": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GraphStateSnapshot",
-            "rid": "ri.CheckpointRecord.graphStateSnapshot",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isInterruptible": {
+          "isRestorable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsInterruptible",
-            "rid": "ri.CheckpointRecord.isInterruptible",
+            "displayName": "IsRestorable",
+            "rid": "ri.CheckpointRecord.isRestorable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "storageBackend": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StorageBackend",
-            "rid": "ri.CheckpointRecord.storageBackend",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CheckpointRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "superstepIndex": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SuperstepIndex",
-            "rid": "ri.CheckpointRecord.superstepIndex",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CheckpointRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stateDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StateDigest",
+            "rid": "ri.CheckpointRecord.stateDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storeBackend": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StoreBackend",
+            "rid": "ri.CheckpointRecord.storeBackend",
             "status": {
               "type": "active"
             },
@@ -1495,7 +1768,7 @@
     "GovernorDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1504,11 +1777,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceProposal",
-          "cardinality": "ONE",
-          "displayName": "sourceProposal",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AdvisorProposal.proposal-yields-governor-decision.GovernorDecision",
+          "apiName": "targetProposals",
+          "cardinality": "MANY",
+          "displayName": "targetProposals",
+          "linkTypeRid": "ri.GovernorDecision.decision-for-proposal.AdvisorProposal",
           "objectTypeApiName": "AdvisorProposal",
           "status": "ACTIVE"
         }
@@ -1517,7 +1789,7 @@
         "aliases": [],
         "apiName": "GovernorDecision",
         "datasources": [],
-        "description": "An immutable record of the ScenarioGovernor's structural and plausibility verdict on a proposed model or patch, including escalation boundary status.",
+        "description": "An authoritative decision record from the ScenarioGovernor, retaining commit authority over scenario model changes and simulation execution.",
         "displayName": "Governor Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1527,6 +1799,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernorDecision.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1551,12 +1835,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionVerdict": {
+          "decisionOutcome": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionVerdict",
-            "rid": "ri.GovernorDecision.decisionVerdict",
+            "displayName": "DecisionOutcome",
+            "rid": "ri.GovernorDecision.decisionOutcome",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decisionRationale": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DecisionRationale",
+            "rid": "ri.GovernorDecision.decisionRationale",
             "status": {
               "type": "active"
             },
@@ -1587,18 +1883,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "escalationRequired": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EscalationRequired",
-            "rid": "ri.GovernorDecision.escalationRequired",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1623,24 +1907,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "plausibilityFindings": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlausibilityFindings",
-            "rid": "ri.GovernorDecision.plausibilityFindings",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernorDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "structuralFindings": {
+          "plausibilityCheckPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "PlausibilityCheckPassed",
+            "rid": "ri.GovernorDecision.plausibilityCheckPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StructuralFindings",
-            "rid": "ri.GovernorDecision.structuralFindings",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernorDecision.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresHumanReview": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresHumanReview",
+            "rid": "ri.GovernorDecision.requiresHumanReview",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "structuralCheckPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "StructuralCheckPassed",
+            "rid": "ri.GovernorDecision.structuralCheckPassed",
             "status": {
               "type": "active"
             },
@@ -1681,7 +2001,7 @@
     "ScenarioModel": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1690,18 +2010,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "simulationRuns",
-          "cardinality": "MANY",
-          "displayName": "simulationRuns",
-          "linkTypeRid": "ri.ScenarioModel.model-has-simulation-runs.SimulationRun",
+          "apiName": "sourceProposals",
+          "cardinality": "ONE",
+          "displayName": "sourceProposals",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AdvisorProposal.proposal-for-model.ScenarioModel",
+          "objectTypeApiName": "AdvisorProposal",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceRuns",
+          "cardinality": "ONE",
+          "displayName": "sourceRuns",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SimulationRun.run-of-model.ScenarioModel",
           "objectTypeApiName": "SimulationRun",
           "status": "ACTIVE"
         },
         {
-          "apiName": "scenarioPatches",
-          "cardinality": "MANY",
-          "displayName": "scenarioPatches",
-          "linkTypeRid": "ri.ScenarioModel.model-has-scenario-patches.ScenarioPatch",
+          "apiName": "sourcePatches",
+          "cardinality": "ONE",
+          "displayName": "sourcePatches",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ScenarioPatch.patch-applied-to-model.ScenarioModel",
           "objectTypeApiName": "ScenarioPatch",
           "status": "ACTIVE"
         }
@@ -1710,8 +2041,8 @@
         "aliases": [],
         "apiName": "ScenarioModel",
         "datasources": [],
-        "description": "An XMILE-structured system dynamics model proposed by the SD-LLM advisor and validated by the ScenarioGovernor before acceptance into the simulation corpus.",
-        "displayName": "System Dynamics Model",
+        "description": "A versioned System-Dynamics model (XMILE-compatible) representing a bounded simulation state, governed by structural and plausibility checks.",
+        "displayName": "Scenario Model",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1720,6 +2051,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScenarioModel.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1780,36 +2123,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLocked": {
+          "lastModifiedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsLocked",
-            "rid": "ri.ScenarioModel.isLocked",
+            "displayName": "LastModifiedAt",
+            "rid": "ri.ScenarioModel.lastModifiedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelName": {
+          "modelVersion": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ModelVersion",
+            "rid": "ri.ScenarioModel.modelVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModelName",
-            "rid": "ri.ScenarioModel.modelName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScenarioModel.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "structuralIntegrityScore": {
+          "policyFixedCount": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "StructuralIntegrityScore",
-            "rid": "ri.ScenarioModel.structuralIntegrityScore",
+            "displayName": "PolicyFixedCount",
+            "rid": "ri.ScenarioModel.policyFixedCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScenarioModel.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1840,24 +2207,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "validationStatus": {
+          "variableCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ValidationStatus",
-            "rid": "ri.ScenarioModel.validationStatus",
+            "displayName": "VariableCount",
+            "rid": "ri.ScenarioModel.variableCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "xmileSource": {
+          "xmileDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "XmileSource",
-            "rid": "ri.ScenarioModel.xmileSource",
+            "displayName": "XmileDigest",
+            "rid": "ri.ScenarioModel.xmileDigest",
             "status": {
               "type": "active"
             },
@@ -1874,7 +2241,7 @@
     "ScenarioPatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1883,20 +2250,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentModel",
-          "cardinality": "ONE",
-          "displayName": "parentModel",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ScenarioModel.model-has-scenario-patches.ScenarioPatch",
-          "objectTypeApiName": "ScenarioModel",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "triggeredSimulationRuns",
+          "apiName": "targetModels",
           "cardinality": "MANY",
-          "displayName": "triggeredSimulationRuns",
-          "linkTypeRid": "ri.ScenarioPatch.scenario-patch-triggers-simulation.SimulationRun",
-          "objectTypeApiName": "SimulationRun",
+          "displayName": "targetModels",
+          "linkTypeRid": "ri.ScenarioPatch.patch-applied-to-model.ScenarioModel",
+          "objectTypeApiName": "ScenarioModel",
           "status": "ACTIVE"
         }
       ],
@@ -1904,7 +2262,7 @@
         "aliases": [],
         "apiName": "ScenarioPatch",
         "datasources": [],
-        "description": "A bounded parameter perturbation proposed by the advisor (e.g., 'double the growth rate') that modifies a ScenarioModel's policy-fixed or tunable variables.",
+        "description": "A targeted modification to a ScenarioModel, applied as a bounded delta before simulation execution, validated against policy-fixed variable constraints.",
         "displayName": "Scenario Patch",
         "icon": {
           "color": "#2D72D2",
@@ -1920,6 +2278,30 @@
             },
             "displayName": "AffectedVariables",
             "rid": "ri.ScenarioPatch.affectedVariables",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "appliedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AppliedAt",
+            "rid": "ri.ScenarioPatch.appliedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScenarioPatch.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1986,48 +2368,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPolicyFixed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPolicyFixed",
-            "rid": "ri.ScenarioPatch.isPolicyFixed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "patchDescription": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PatchDescription",
-            "rid": "ri.ScenarioPatch.patchDescription",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScenarioPatch.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "patchMagnitude": {
+          "patchDigest": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "PatchMagnitude",
-            "rid": "ri.ScenarioPatch.patchMagnitude",
+            "displayName": "PatchDigest",
+            "rid": "ri.ScenarioPatch.patchDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposedAt": {
+          "patchType": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ProposedAt",
-            "rid": "ri.ScenarioPatch.proposedAt",
+            "displayName": "PatchType",
+            "rid": "ri.ScenarioPatch.patchType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScenarioPatch.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2068,7 +2450,7 @@
     "SimulationRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2077,29 +2459,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentModel",
-          "cardinality": "ONE",
-          "displayName": "parentModel",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ScenarioModel.model-has-simulation-runs.SimulationRun",
+          "apiName": "targetModels",
+          "cardinality": "MANY",
+          "displayName": "targetModels",
+          "linkTypeRid": "ri.SimulationRun.run-of-model.ScenarioModel",
           "objectTypeApiName": "ScenarioModel",
           "status": "ACTIVE"
         },
         {
-          "apiName": "checkpointRecords",
-          "cardinality": "MANY",
-          "displayName": "checkpointRecords",
-          "linkTypeRid": "ri.SimulationRun.simulation-run-has-checkpoint.CheckpointRecord",
-          "objectTypeApiName": "CheckpointRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sourcePatch",
+          "apiName": "sourceCheckpoints",
           "cardinality": "ONE",
-          "displayName": "sourcePatch",
+          "displayName": "sourceCheckpoints",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ScenarioPatch.scenario-patch-triggers-simulation.SimulationRun",
-          "objectTypeApiName": "ScenarioPatch",
+          "linkTypeRid": "ri.CheckpointRecord.checkpoint-of-run.SimulationRun",
+          "objectTypeApiName": "CheckpointRecord",
           "status": "ACTIVE"
         }
       ],
@@ -2107,7 +2480,7 @@
         "aliases": [],
         "apiName": "SimulationRun",
         "datasources": [],
-        "description": "A single execution of a ScenarioModel through the org-oasis-open-xmile engine, producing time-series outputs and plausibility metrics.",
+        "description": "A single execution of a scenario model through the langgraph-clj StateGraph runtime, producing time-series output and plausibility metrics.",
         "displayName": "Simulation Run",
         "icon": {
           "color": "#2D72D2",
@@ -2117,6 +2490,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SimulationRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2147,6 +2532,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SimulationRun.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "elapsedSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ElapsedSeconds",
+            "rid": "ri.SimulationRun.elapsedSeconds",
             "status": {
               "type": "active"
             },
@@ -2189,48 +2586,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "horizonSteps": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "HorizonSteps",
-            "rid": "ri.SimulationRun.horizonSteps",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SimulationRun.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "peakOutputValue": {
+          "plausibilityScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "PeakOutputValue",
-            "rid": "ri.SimulationRun.peakOutputValue",
+            "displayName": "PlausibilityScore",
+            "rid": "ri.SimulationRun.plausibilityScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "plausibilityVerdict": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlausibilityVerdict",
-            "rid": "ri.SimulationRun.plausibilityVerdict",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SimulationRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runLabel": {
+          "runStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunLabel",
-            "rid": "ri.SimulationRun.runLabel",
+            "displayName": "RunStatus",
+            "rid": "ri.SimulationRun.runStatus",
             "status": {
               "type": "active"
             },
@@ -2243,6 +2640,18 @@
             },
             "displayName": "StartedAt",
             "rid": "ri.SimulationRun.startedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stepCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StepCount",
+            "rid": "ri.SimulationRun.stepCount",
             "status": {
               "type": "active"
             },
@@ -2279,54 +2688,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "yosokuScenarioSimulationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "yosokuScenarioSimulationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.yosoku-scenario-simulation-to-repository-anchor.AdvisorProposal",
+          "objectTypeApiName": "AdvisorProposal",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "yosokuScenarioSimulationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "yosokuScenarioSimulationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.yosoku-scenario-simulation-to-canonical-parent.AdvisorProposal",
+          "objectTypeApiName": "AdvisorProposal",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiYosoku",
-    "description": "Governed ontology for the yosoku scenario-simulation organ, modeling SD model proposals, simulation runs, scenario patches, and governor-mediated commit decisions within the Tamaki-centered Etzhayyim",
+    "description": "Governed ontology for bounded System-Dynamics scenario simulation, covering advisor proposals, scenario models, simulation runs, checkpoints, and governor decisions within the Tamaki-centered Etzhayyi",
     "displayName": "Yosoku Scenario Simulation Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-yosoku-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

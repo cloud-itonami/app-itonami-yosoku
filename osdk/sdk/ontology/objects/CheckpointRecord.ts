@@ -17,30 +17,45 @@ import type {
 
 export namespace CheckpointRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
+    | 'checkpointLabel'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphStateSnapshot'
-    | 'isInterruptible'
-    | 'storageBackend'
-    | 'superstepIndex'
+    | 'isRestorable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'stateDigest'
+    | 'storeBackend'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentSimulationRun: $SingleLinkAccessor<SimulationRun>;
+    readonly targetRuns: SimulationRun.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CapturedAt'
      */
     readonly capturedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckpointLabel'
+     */
+    readonly checkpointLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +89,33 @@ export namespace CheckpointRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GraphStateSnapshot'
+     *   display name: 'IsRestorable'
      */
-    readonly graphStateSnapshot: $PropType['string'] | undefined;
+    readonly isRestorable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsInterruptible'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isInterruptible: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageBackend'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly storageBackend: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuperstepIndex'
+     *   display name: 'StateDigest'
      */
-    readonly superstepIndex: $PropType['integer'] | undefined;
+    readonly stateDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoreBackend'
+     */
+    readonly storeBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface CheckpointRecord extends $ObjectTypeDefinition {
     strictProps: CheckpointRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CheckpointRecord';
-    description: 'A Datomic or in-memory checkpoint of the langgraph-clj StateGraph superstep loop, enabling interrupt-resume and audit trail for simulation sessions.';
+    description: 'A durable snapshot of the langgraph-clj StateGraph state, enabling interrupt-resume and rollback across Datomic or in-memory stores.';
     displayName: 'Checkpoint Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface CheckpointRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentSimulationRun: $ObjectMetadata.Link<SimulationRun, false>;
+      targetRuns: $ObjectMetadata.Link<SimulationRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface CheckpointRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CapturedAt'
        */
       capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckpointLabel'
+       */
+      checkpointLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +230,33 @@ export interface CheckpointRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphStateSnapshot'
+       *   display name: 'IsRestorable'
        */
-      graphStateSnapshot: $PropertyDef<'string', 'nullable', 'single'>;
+      isRestorable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsInterruptible'
+       *   display name: 'OntologyVerificationState'
        */
-      isInterruptible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageBackend'
+       *   display name: 'RepositoryAnchorId'
        */
-      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuperstepIndex'
+       *   display name: 'StateDigest'
        */
-      superstepIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      stateDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoreBackend'
+       */
+      storeBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

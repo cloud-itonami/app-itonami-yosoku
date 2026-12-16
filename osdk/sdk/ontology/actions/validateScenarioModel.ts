@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateScenarioModel {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,23 +47,35 @@ export namespace validateScenarioModel {
       nullable: false;
       type: 'string';
     };
-    isLocked: {
-      displayName: 'IsLocked';
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    modelName: {
-      displayName: 'ModelName';
+    modelVersion: {
+      displayName: 'ModelVersion';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
-    structuralIntegrityScore: {
-      displayName: 'StructuralIntegrityScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    policyFixedCount: {
+      displayName: 'PolicyFixedCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,14 +89,14 @@ export namespace validateScenarioModel {
       nullable: false;
       type: 'string';
     };
-    validationStatus: {
-      displayName: 'ValidationStatus';
+    variableCount: {
+      displayName: 'VariableCount';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
-    xmileSource: {
-      displayName: 'XmileSource';
+    xmileDigest: {
+      displayName: 'XmileDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,11 @@ export namespace validateScenarioModel {
   };
 
   /**
-   * Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus.
+   * Runs structural and plausibility checks against a ScenarioModel, producing a GovernorDecision record with VALIDATE_ONLY or VALIDATE_AND_EXECUTE outcome.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,25 +119,29 @@ export namespace validateScenarioModel {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly modelName: ActionParam.PrimitiveType<'string'>;
+    readonly modelVersion: ActionParam.PrimitiveType<'integer'>;
 
-    readonly structuralIntegrityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly policyFixedCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly validationStatus: ActionParam.PrimitiveType<'string'>;
+    readonly variableCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly xmileSource: ActionParam.PrimitiveType<'string'>;
+    readonly xmileDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus.
+     * Runs structural and plausibility checks against a ScenarioModel, producing a GovernorDecision record with VALIDATE_ONLY or VALIDATE_AND_EXECUTE outcome.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateScenarioModel.Params,
@@ -132,29 +156,32 @@ export namespace validateScenarioModel {
 }
 
 /**
- * Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus.
+ * Runs structural and plausibility checks against a ScenarioModel, producing a GovernorDecision record with VALIDATE_ONLY or VALIDATE_AND_EXECUTE outcome.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
- * @param {ActionParam.PrimitiveType<"string">} modelName
- * @param {ActionParam.PrimitiveType<"double">} [structuralIntegrityScore]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} modelVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [policyFixedCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} validationStatus
- * @param {ActionParam.PrimitiveType<"string">} xmileSource
+ * @param {ActionParam.PrimitiveType<"integer">} variableCount
+ * @param {ActionParam.PrimitiveType<"string">} xmileDigest
  */
 export interface validateScenarioModel extends ActionDefinition<validateScenarioModel.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateScenarioModel';
-    description: 'Triggers the ScenarioGovernor structural check on a proposed ScenarioModel and updates its validationStatus.';
+    description: 'Runs structural and plausibility checks against a ScenarioModel, producing a GovernorDecision record with VALIDATE_ONLY or VALIDATE_AND_EXECUTE outcome.';
     displayName: 'Validate Scenario Model';
     modifiedEntities: {
       ScenarioModel: {

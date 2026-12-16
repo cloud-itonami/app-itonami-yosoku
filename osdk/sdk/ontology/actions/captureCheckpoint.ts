@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureCheckpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     capturedAt: {
       displayName: 'CapturedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    checkpointLabel: {
+      displayName: 'CheckpointLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +59,35 @@ export namespace captureCheckpoint {
       nullable: false;
       type: 'string';
     };
-    graphStateSnapshot: {
-      displayName: 'GraphStateSnapshot';
+    isRestorable: {
+      displayName: 'IsRestorable';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isInterruptible: {
-      displayName: 'IsInterruptible';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    storageBackend: {
-      displayName: 'StorageBackend';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    superstepIndex: {
-      displayName: 'SuperstepIndex';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    stateDigest: {
+      displayName: 'StateDigest';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    storeBackend: {
+      displayName: 'StoreBackend';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,14 @@ export namespace captureCheckpoint {
   };
 
   /**
-   * Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes.
+   * Snapshots the current langgraph-clj StateGraph state into a CheckpointRecord for interrupt-resume or rollback capability.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly checkpointLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +123,15 @@ export namespace captureCheckpoint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly graphStateSnapshot: ActionParam.PrimitiveType<'string'>;
+    readonly isRestorable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isInterruptible: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageBackend?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly superstepIndex: ActionParam.PrimitiveType<'integer'>;
+    readonly stateDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly storeBackend: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace captureCheckpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes.
+     * Snapshots the current langgraph-clj StateGraph state into a CheckpointRecord for interrupt-resume or rollback capability.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureCheckpoint.Params,
@@ -132,29 +156,32 @@ export namespace captureCheckpoint {
 }
 
 /**
- * Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes.
+ * Snapshots the current langgraph-clj StateGraph state into a CheckpointRecord for interrupt-resume or rollback capability.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
+ * @param {ActionParam.PrimitiveType<"string">} checkpointLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} graphStateSnapshot
- * @param {ActionParam.PrimitiveType<"boolean">} isInterruptible
- * @param {ActionParam.PrimitiveType<"string">} [storageBackend]
- * @param {ActionParam.PrimitiveType<"integer">} superstepIndex
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRestorable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} stateDigest
+ * @param {ActionParam.PrimitiveType<"string">} storeBackend
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureCheckpoint extends ActionDefinition<captureCheckpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureCheckpoint';
-    description: 'Persists a StateGraph superstep checkpoint for interrupt-resume and audit trail purposes.';
+    description: 'Snapshots the current langgraph-clj StateGraph state into a CheckpointRecord for interrupt-resume or rollback capability.';
     displayName: 'Capture Checkpoint';
     modifiedEntities: {
       CheckpointRecord: {
